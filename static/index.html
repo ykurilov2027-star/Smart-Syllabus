@@ -1,0 +1,1961 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart Syllabus — Конспект-Трекер</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f6fb;
+        --surface: #ffffff;
+        --surface-subtle: #f8fafd;
+        --surface-muted: #eef2f8;
+        --border: #dfe5f0;
+        --border-strong: #c8d2e3;
+        --ink: #0f172a;
+        --ink-secondary: #475569;
+        --ink-muted: #64748b;
+        --accent: #2557d6;
+        --accent-hover: #1d46b3;
+        --accent-soft: #eef3ff;
+        --accent-border: #c7d7fe;
+        --success: #047857;
+        --success-soft: #ecfdf5;
+        --success-border: #a7f3d0;
+        --warning: #b45309;
+        --warning-soft: #fffbeb;
+        --warning-border: #fde68a;
+        --danger: #b91c1c;
+        --danger-soft: #fef2f2;
+        --danger-border: #fecaca;
+        --focus-ring: #f59e0b;
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px -16px rgba(15, 23, 42, 0.10);
+        --shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.05);
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(960px 420px at 12% -6%, rgba(37, 87, 214, 0.11), transparent 60%),
+          radial-gradient(760px 360px at 92% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
+          var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 3vw, 1.75rem) 3rem;
+      }
+
+      h1, h2, h3, h4 {
+        margin: 0 0 0.5rem;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+      }
+
+      p {
+        margin: 0 0 0.75rem;
+      }
+
+      /* Header */
+      .app-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        padding: 1.25rem 1.5rem;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .brand-mark {
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #2557d6 0%, #3b82f6 100%);
+        color: #ffffff;
+        box-shadow: 0 8px 20px -6px rgba(37, 87, 214, 0.55);
+      }
+
+      .brand-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+        font-weight: 760;
+      }
+
+      .brand-tag {
+        font-size: 0.78rem;
+        font-weight: 650;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid var(--accent-border);
+      }
+
+      .brand-subtitle {
+        margin: 0.2rem 0 0;
+        color: var(--ink-secondary);
+        font-size: 0.94rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0.45rem 0.85rem;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--ink-secondary);
+        font-size: 0.85rem;
+        font-weight: 550;
+      }
+
+      .status-pill::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ink-muted);
+        flex-shrink: 0;
+      }
+
+      .status-pill[data-state="ok"] {
+        background: var(--success-soft);
+        border-color: var(--success-border);
+        color: var(--success);
+      }
+
+      .status-pill[data-state="ok"]::before {
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      }
+
+      .status-pill[data-state="error"] {
+        background: var(--danger-soft);
+        border-color: var(--danger-border);
+        color: var(--danger);
+      }
+
+      .status-pill[data-state="error"]::before {
+        background: #ef4444;
+      }
+
+      /* Workspace Grid */
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.75fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      .main-column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        min-width: 0;
+      }
+
+      .side-column {
+        position: sticky;
+        top: 1.25rem;
+        min-width: 0;
+      }
+
+      /* Cards */
+      .card, fieldset {
+        margin: 0;
+        padding: clamp(1.1rem, 2.5vw, 1.5rem);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .card-header h2, .card-header h3 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+
+      .section-intro {
+        margin-bottom: 1rem;
+        padding: 0.75rem 0.95rem;
+        border-radius: var(--radius-md);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--ink-secondary);
+        font-size: 0.9rem;
+      }
+
+      /* Sample toolbar */
+      .sample-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .sample-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-right: 0.2rem;
+      }
+
+      /* Forms & Controls */
+      label {
+        display: block;
+        margin: 0.9rem 0 0.4rem;
+        font-size: 0.92rem;
+        font-weight: 650;
+        color: var(--ink);
+      }
+
+      input, textarea, select {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.68rem 0.85rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: #ffffff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.95rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      }
+
+      input:hover, textarea:hover, select:hover {
+        border-color: #94a3b8;
+      }
+
+      textarea {
+        min-height: 195px;
+        resize: vertical;
+        line-height: 1.55;
+      }
+
+      input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 87, 214, 0.15);
+      }
+
+      button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      [aria-invalid="true"] {
+        border-color: var(--danger) !important;
+        background: var(--danger-soft);
+      }
+
+      .textarea-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin-top: 0.5rem;
+      }
+
+      .textarea-meta p {
+        margin: 0;
+      }
+
+      .char-meter {
+        width: 100%;
+        height: 4px;
+        margin-top: 0.45rem;
+        border-radius: 999px;
+        background: var(--surface-muted);
+        overflow: hidden;
+      }
+
+      .char-meter-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), #60a5fa);
+        transition: width 0.15s ease, background-color 0.15s ease;
+      }
+
+      .char-meter-fill[data-near-limit="true"] {
+        background: var(--warning);
+      }
+
+      .char-meter-fill[data-over-limit="true"] {
+        background: var(--danger);
+      }
+
+      .hint, .muted {
+        color: var(--ink-muted);
+        font-size: 0.86rem;
+      }
+
+      #character-count {
+        font-variant-numeric: tabular-nums;
+        font-weight: 550;
+      }
+
+      .field-error {
+        display: block;
+        margin-top: 0.3rem;
+        color: var(--danger);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .field-error:empty {
+        display: none;
+      }
+
+      /* Buttons */
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0.65rem 1.1rem;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 620;
+        cursor: pointer;
+        transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      button:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        box-shadow: 0 6px 16px -6px rgba(37, 87, 214, 0.55);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      button.secondary {
+        background: #ffffff;
+        color: var(--ink);
+        border-color: var(--border-strong);
+      }
+
+      button.secondary:hover:not(:disabled) {
+        background: var(--surface-subtle);
+        border-color: #94a3b8;
+        box-shadow: var(--shadow-soft);
+      }
+
+      button.chip {
+        padding: 0.38rem 0.72rem;
+        font-size: 0.82rem;
+        font-weight: 580;
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--ink-secondary);
+        border: 1px solid var(--border);
+      }
+
+      button.chip:hover:not(:disabled) {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+        box-shadow: none;
+      }
+
+      button.ghost-danger {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.8rem;
+        background: transparent;
+        color: var(--ink-muted);
+        border-color: transparent;
+      }
+
+      button.ghost-danger:hover:not(:disabled) {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-color: var(--danger-border);
+        box-shadow: none;
+      }
+
+      button:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .action-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+
+      /* Busy spinner inside primary buttons */
+      [aria-busy="true"] button[type="submit"]::before {
+        content: "";
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #ffffff;
+        animation: spin 0.75s linear infinite;
+      }
+
+      #operation-status {
+        margin: 0.9rem 0 0;
+        min-height: 1.4rem;
+        font-size: 0.9rem;
+        font-weight: 550;
+        color: var(--accent);
+      }
+
+      #operation-status:empty {
+        display: none;
+      }
+
+      /* Error panel */
+      #error-panel {
+        border-color: var(--danger-border);
+        background: linear-gradient(180deg, #fff6f6 0%, #ffffff 100%);
+        animation: fadeSlideUp 0.2s ease-out;
+      }
+
+      #error-panel h2 {
+        color: var(--danger);
+        font-size: 1.08rem;
+      }
+
+      #error-message {
+        font-weight: 620;
+        color: var(--ink);
+        margin-bottom: 0.35rem;
+      }
+
+      #error-next-step {
+        color: var(--ink-secondary);
+        font-size: 0.92rem;
+      }
+
+      #request-reference {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin: 0.35rem 0 0;
+        padding: 0.35rem 0.65rem;
+        border-radius: var(--radius-sm);
+        background: rgba(185, 28, 28, 0.06);
+        font-size: 0.82rem;
+        color: var(--ink-secondary);
+      }
+
+      #request-id {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.8rem;
+        color: var(--ink);
+      }
+
+      #general-field-errors {
+        margin-top: 0.75rem;
+        color: var(--danger);
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      #general-field-errors:empty {
+        display: none;
+      }
+
+      /* Saved records sidebar */
+      #saved-record-list {
+        list-style: none;
+        margin: 0.9rem 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .saved-empty {
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        border: 1px dashed var(--border-strong);
+        background: var(--surface-subtle);
+        color: var(--ink-muted);
+        font-size: 0.88rem;
+        text-align: center;
+      }
+
+      .saved-item-btn {
+        width: 100%;
+        justify-content: space-between;
+        padding: 0.65rem 0.8rem;
+        border-radius: var(--radius-md);
+        text-align: left;
+        font-weight: 560;
+        font-size: 0.86rem;
+        background: var(--surface-subtle);
+        border-color: var(--border);
+      }
+
+      .saved-item-btn[data-active="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Result Workspace */
+      #result-panel {
+        animation: fadeSlideUp 0.25s ease-out;
+      }
+
+      .meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .meta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.68rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 620;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--ink-secondary);
+      }
+
+      .meta-badge.confirmed {
+        background: var(--success-soft);
+        border-color: var(--success-border);
+        color: var(--success);
+      }
+
+      .meta-badge.pending {
+        background: var(--warning-soft);
+        border-color: var(--warning-border);
+        color: var(--warning);
+      }
+
+      #result-meta {
+        font-size: 0.86rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Summary KPI Strip */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin: 1rem 0 1.25rem;
+      }
+
+      .kpi-card {
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius-md);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+
+      .kpi-label {
+        font-size: 0.78rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink-muted);
+      }
+
+      .kpi-value {
+        margin-top: 0.2rem;
+        font-size: 1.4rem;
+        font-weight: 760;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
+      .kpi-sub {
+        margin-top: 0.1rem;
+        font-size: 0.8rem;
+        color: var(--ink-secondary);
+      }
+
+      /* Completeness Banner */
+      .completeness-box {
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1.25rem;
+        border: 1px solid var(--success-border);
+        background: var(--success-soft);
+        color: var(--success);
+      }
+
+      .completeness-box[data-incomplete="true"] {
+        border-color: var(--warning-border);
+        background: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      #completeness-message {
+        margin: 0;
+        font-weight: 650;
+        font-size: 0.94rem;
+      }
+
+      #missing-information h3 {
+        margin: 0.65rem 0 0.3rem;
+        font-size: 0.9rem;
+        color: inherit;
+      }
+
+      #missing-information ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        font-size: 0.88rem;
+      }
+
+      /* Tables */
+      .result-section {
+        margin: 1.25rem 0;
+      }
+
+      .result-section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 0.55rem;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .count-pill {
+        padding: 0.12rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 650;
+        background: var(--surface-muted);
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .empty-table-note {
+        margin: 0;
+        padding: 0.75rem 0.95rem;
+        border-radius: var(--radius-sm);
+        background: var(--surface-subtle);
+        border: 1px dashed var(--border);
+        color: var(--ink-muted);
+        font-size: 0.88rem;
+      }
+
+      .table-wrap {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow-x: auto;
+        background: #ffffff;
+      }
+
+      .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      .result-table caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      .result-table th, .result-table td {
+        padding: 0.7rem 0.85rem;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .result-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .result-table tbody tr:hover {
+        background: var(--surface-subtle);
+      }
+
+      .result-table th {
+        background: var(--surface-subtle);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--ink-secondary);
+      }
+
+      .cell-muted {
+        color: var(--ink-muted);
+        font-style: italic;
+      }
+
+      .date-chip, .score-chip {
+        display: inline-block;
+        padding: 0.16rem 0.55rem;
+        border-radius: 6px;
+        font-size: 0.84rem;
+        font-weight: 620;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .date-chip {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .score-chip {
+        background: var(--surface-muted);
+        color: var(--ink);
+      }
+
+      /* Validation Signals */
+      .signal-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0.5rem 0 1.1rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      .signal-list li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.7rem;
+        border-radius: 999px;
+        background: var(--success-soft);
+        border: 1px solid var(--success-border);
+        color: var(--success);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .signal-list li::before {
+        content: "✓";
+        font-weight: 800;
+      }
+
+      /* Editor */
+      #editor-form {
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+      }
+
+      fieldset {
+        margin: 1rem 0;
+        padding: 1rem 1.1rem;
+        border-radius: var(--radius-md);
+        box-shadow: none;
+        background: var(--surface-subtle);
+        min-width: 0;
+      }
+
+      legend {
+        padding: 0 0.5rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+
+      .edit-row {
+        padding: 0.85rem 0.95rem;
+        margin-bottom: 0.75rem;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .edit-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .edit-row h4 {
+        margin: 0 0 0.35rem;
+        font-size: 0.88rem;
+        color: var(--ink-secondary);
+      }
+
+      /* History Timeline */
+      #history-panel {
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+      }
+
+      #history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.65rem 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .history-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: var(--radius-sm);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        font-size: 0.88rem;
+      }
+
+      #history-preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--accent-border);
+        background: var(--surface-subtle);
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 920px) {
+        .workspace-grid {
+          grid-template-columns: 1fr;
+        }
+        .side-column {
+          position: static;
+        }
+      }
+
+      @media (max-width: 650px) {
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+        .app-header {
+          padding: 1rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+              <path d="m9 9.5 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Smart Syllabus</h1>
+              <span class="brand-tag">Конспект-Трекер</span>
+            </div>
+            <p class="brand-subtitle">Структуруйте дедлайни, теми курсу й систему оцінювання за секунди.</p>
+          </div>
+        </div>
+        <p id="server-status" class="status-pill" role="status" aria-live="polite" data-state="checking">Перевіряємо сервер і правила введення…</p>
+      </header>
+
+      <div class="workspace-grid">
+        <div class="main-column">
+          <section class="card" aria-labelledby="input-heading">
+            <div class="card-header">
+              <h2 id="input-heading">Новий розбір</h2>
+              <button id="clear-input-button" class="ghost-danger" type="button">Очистити текст</button>
+            </div>
+            <p class="section-intro">Підтримується текст силабуса. Завантаження PDF у цьому сценарії не передбачене — скопіюйте текст із документа. Вихід може бути неповним і потребує перевірки.</p>
+
+            <div class="sample-toolbar" aria-label="Швидкі приклади">
+              <span class="sample-label">Приклади:</span>
+              <button id="sample-button" class="chip" type="button">Вставити приклад</button>
+              <button id="sample-project-button" class="chip" type="button">Проєктний курс</button>
+              <button id="sample-partial-button" class="chip" type="button">Неповні дані</button>
+            </div>
+
+            <form id="parse-form" aria-busy="false">
+              <label for="source-text">Текст силабуса</label>
+              <textarea id="source-text" name="source_text" required aria-describedby="source-help source-error" placeholder="Вставте текст силабуса — дати дедлайнів, теми занять та бали…"></textarea>
+              <div class="char-meter" aria-hidden="true">
+                <div id="char-meter-fill" class="char-meter-fill"></div>
+              </div>
+              <div class="textarea-meta">
+                <p id="source-help" class="hint">Текст не зберігається на сервері. Межа введення завантажується з API.</p>
+                <p id="character-count" class="muted">Завантажуємо обмеження…</p>
+              </div>
+              <p id="source-error" class="field-error" aria-live="polite"></p>
+              <div class="action-row">
+                <button id="submit-button" type="submit" disabled>Розібрати силабус</button>
+                <button id="cancel-button" class="secondary" type="button" hidden>Перервати очікування</button>
+              </div>
+            </form>
+            <p id="operation-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+
+          <section id="error-panel" class="card" aria-labelledby="error-heading" role="alert" hidden>
+            <h2 id="error-heading">Не вдалося виконати дію</h2>
+            <p id="error-message"></p>
+            <p id="error-next-step"></p>
+            <p id="request-reference" hidden>Ідентифікатор запиту: <span id="request-id"></span></p>
+            <div class="action-row">
+              <button id="copy-request-id" class="secondary" type="button" hidden>Скопіювати request_id</button>
+              <button id="retry-button" type="button" hidden>Повторити</button>
+            </div>
+            <div id="general-field-errors"></div>
+          </section>
+
+          <section id="result-panel" class="card" aria-labelledby="result-heading" aria-live="polite" aria-busy="false" hidden>
+            <div class="card-header">
+              <h2 id="result-heading">Результат розбору</h2>
+              <span id="confirmation-badge" class="meta-badge pending">Очікує підтвердження</span>
+            </div>
+            <div class="meta-bar">
+              <span id="provider-badge" class="meta-badge"></span>
+              <span id="revision-badge" class="meta-badge"></span>
+              <span id="result-meta"></span>
+            </div>
+
+            <div id="kpi-grid" class="kpi-grid"></div>
+
+            <div id="completeness-box" class="completeness-box" data-incomplete="false">
+              <p id="completeness-message"></p>
+              <div id="missing-information"></div>
+            </div>
+
+            <div id="result-view"></div>
+
+            <h3>Сигнали перевірки</h3>
+            <ul id="validation-signals" class="signal-list"></ul>
+            <div class="action-row">
+              <button id="edit-button" class="secondary" type="button">Редагувати результат</button>
+              <button id="confirm-button" type="button" hidden>Підтвердити результат</button>
+            </div>
+            <p id="edit-note" class="hint" style="margin-top: 0.65rem;">Редагування повторно перевіряє правила на сервері. Для цього браузер має надати початковий текст.</p>
+
+            <form id="editor-form" hidden aria-busy="false">
+              <h3>Редагування структури</h3>
+              <div id="editor-fields"></div>
+              <p id="editor-error" class="field-error" aria-live="polite"></p>
+              <div class="action-row">
+                <button id="save-edits" type="submit">Підтвердити й зберегти зміни</button>
+                <button id="discard-edits" class="secondary" type="button">Скасувати редагування</button>
+                <button id="cancel-update" class="secondary" type="button" hidden>Перервати очікування</button>
+              </div>
+            </form>
+
+            <section id="history-panel" aria-labelledby="history-heading" hidden>
+              <h3 id="history-heading">Історія версій</h3>
+              <ul id="history-list"></ul>
+              <div id="history-preview" hidden></div>
+            </section>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section id="saved-records" class="card" aria-labelledby="saved-heading">
+            <div class="card-header">
+              <h2 id="saved-heading">Нещодавні результати</h2>
+              <button id="clear-history-button" class="ghost-danger" type="button">Очистити</button>
+            </div>
+            <p class="hint">У цьому браузері зберігаються лише ідентифікатори. Щоб відкрити результат на іншому пристрої, потрібне його посилання або ідентифікатор.</p>
+            <ul id="saved-record-list"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      const sourceInput = document.querySelector("#source-text");
+      const sourceError = document.querySelector("#source-error");
+      const parseForm = document.querySelector("#parse-form");
+      const submitButton = document.querySelector("#submit-button");
+      const cancelButton = document.querySelector("#cancel-button");
+      const operationStatus = document.querySelector("#operation-status");
+      const errorPanel = document.querySelector("#error-panel");
+      const retryButton = document.querySelector("#retry-button");
+      const editorForm = document.querySelector("#editor-form");
+      const editorFields = document.querySelector("#editor-fields");
+      const editorError = document.querySelector("#editor-error");
+      const saveEditsButton = document.querySelector("#save-edits");
+      const cancelUpdateButton = document.querySelector("#cancel-update");
+      const resultPanel = document.querySelector("#result-panel");
+      const savedRecordList = document.querySelector("#saved-record-list");
+      const historyPanel = document.querySelector("#history-panel");
+      const historyList = document.querySelector("#history-list");
+      const historyPreview = document.querySelector("#history-preview");
+      const charMeterFill = document.querySelector("#char-meter-fill");
+      const serverStatus = document.querySelector("#server-status");
+      const historyStorageKey = "smart-syllabus-record-ids";
+
+      let uiConfig = null;
+      let currentRecord = null;
+      let draft = null;
+      let idempotencyKey = null;
+      let activeController = null;
+      let retryAction = null;
+      let retryReadyAt = 0;
+      let retryTimer = null;
+      let activeOperation = null;
+      let editorFieldCounter = 0;
+      const savedSummaries = {};
+
+      const errorCopy = {
+        validation_error: ["Перевірте позначені поля.", "Виправте значення й надішліть запит знову."],
+        bad_request: ["Сервер відхилив запит.", "Перевірте введення або вибраний запис."],
+        auth: ["Провайдер не прийняв облікові дані.", "Зверніться до адміністратора конфігурації."],
+        not_found: ["Запис не знайдено.", "Оновіть список збережених результатів."],
+        conflict: ["Запис змінено в іншій версії.", "Завантажте останню версію та повторіть правки."],
+        rate_limit: ["Модель тимчасово обмежила запити.", "Зачекайте до дозволеного часу й повторіть."],
+        budget: ["Досягнуто денного ліміту моделі.", "Спробуйте наступного дня."],
+        timeout: ["Час очікування моделі вичерпано.", "Повторіть запит; ідентифікатор запобігає дублікату."],
+        unavailable: ["Сервіс тимчасово недоступний.", "Перевірте з'єднання й повторіть запит."],
+        invalid_output: ["Не вдалося отримати перевірений результат.", "Перевірте текст і спробуйте ще раз."],
+        internal: ["Сервер не зміг завершити дію.", "Спробуйте пізніше та передайте request_id підтримці."],
+        network: ["Не вдалося з'єднатися із сервером.", "Перевірте з'єднання й повторіть спробу; введені дані збережено."],
+        interrupted: ["Очікування перервано у браузері.", "Збережені результати й введений текст не очищено. Повторіть дію за потреби."]
+      };
+
+      function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        if (className) node.className = className;
+        return node;
+      }
+
+      function setSourceError(message) {
+        sourceError.textContent = message || "";
+        sourceInput.setAttribute("aria-invalid", message ? "true" : "false");
+      }
+
+      function setOperation(message) {
+        operationStatus.textContent = message || "";
+      }
+
+      function clearError() {
+        errorPanel.hidden = true;
+        retryButton.hidden = true;
+        document.querySelector("#copy-request-id").hidden = true;
+        document.querySelector("#request-reference").hidden = true;
+        document.querySelector("#general-field-errors").replaceChildren();
+        if (retryTimer) clearInterval(retryTimer);
+        retryTimer = null;
+        retryAction = null;
+      }
+
+      function retryDelayMs(response) {
+        const header = response.headers.get("Retry-After");
+        if (!header) return 0;
+        const seconds = Number(header);
+        if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+        const timestamp = Date.parse(header);
+        return Number.isNaN(timestamp) ? 0 : Math.max(0, timestamp - Date.now());
+      }
+
+      function showError(kind, requestId, options = {}) {
+        const known = errorCopy[kind];
+        document.querySelector("#error-message").textContent =
+          known ? known[0] : "Сталася невідома помилка.";
+        document.querySelector("#error-next-step").textContent =
+          known ? known[1] : "Збережені результати й введений текст не очищено. Спробуйте ще раз.";
+        const requestReference = document.querySelector("#request-reference");
+        const copyButton = document.querySelector("#copy-request-id");
+        document.querySelector("#request-id").textContent = requestId || "";
+        requestReference.hidden = !requestId;
+        copyButton.hidden = !requestId;
+        errorPanel.hidden = false;
+        applyFieldErrors(options.fieldErrors || {});
+        retryAction = options.retryable ? options.retryAction || null : null;
+        retryReadyAt = Date.now() + (options.retryAfterMs || 0);
+        retryButton.hidden = !retryAction;
+        updateRetryButton();
+        if (retryAction && options.retryAfterMs > 0) {
+          retryTimer = setInterval(updateRetryButton, 250);
+        }
+        setOperation(known ? known[0] : "Невідома помилка. Дані на екрані збережено.");
+      }
+
+      function updateRetryButton() {
+        if (!retryAction) return;
+        const remaining = Math.max(0, retryReadyAt - Date.now());
+        retryButton.disabled = remaining > 0;
+        retryButton.textContent = remaining > 0
+          ? `Повторити через ${Math.ceil(remaining / 1000)} с`
+          : "Повторити";
+        if (remaining === 0 && retryTimer) {
+          clearInterval(retryTimer);
+          retryTimer = null;
+        }
+      }
+
+      function applyFieldErrors(errors) {
+        const general = document.querySelector("#general-field-errors");
+        general.replaceChildren();
+        const entries = Object.entries(errors || {});
+        if (!entries.length) return;
+        const unmatchedMessages = [];
+        for (const [path, message] of entries) {
+          if (path === "source_text") {
+            setSourceError(message);
+            continue;
+          }
+          const field = [...document.querySelectorAll("[data-field]")].find(
+            (node) => node.dataset.field === path
+          );
+          if (field) {
+            field.setAttribute("aria-invalid", "true");
+            const errorId = field.getAttribute("aria-describedby");
+            const error = errorId ? document.querySelector(`#${CSS.escape(errorId)}`) : null;
+            if (error) error.textContent = message;
+          } else {
+            unmatchedMessages.push(message);
+          }
+        }
+        if (unmatchedMessages.length) {
+          general.textContent = unmatchedMessages.join(" ");
+        }
+      }
+
+      async function handleHttpError(response, action) {
+        let body = {};
+        try {
+          body = await response.json();
+        } catch {
+          body = {};
+        }
+        const error = body && body.error ? body.error : {};
+        showError(error.kind || "unknown", error.request_id || response.headers.get("X-Request-ID"), {
+          retryable: error.retryable === true,
+          retryAfterMs: retryDelayMs(response),
+          retryAction: action,
+          fieldErrors: error.field_errors || {}
+        });
+        return body;
+      }
+
+      function setBusy(busy, message, operation, controller) {
+        activeOperation = busy ? operation : null;
+        activeController = busy ? controller || null : null;
+        parseForm.setAttribute("aria-busy", String(busy));
+        resultPanel.setAttribute("aria-busy", String(busy));
+        editorForm.setAttribute("aria-busy", String(busy));
+        submitButton.disabled = busy || !uiConfig;
+        saveEditsButton.disabled = busy;
+        cancelButton.hidden = !busy || operation !== "parse" || !controller;
+        cancelUpdateButton.hidden = !busy || operation !== "update" || !controller;
+        if (message) setOperation(message);
+      }
+
+      function getSavedIds() {
+        try {
+          const value = JSON.parse(localStorage.getItem(historyStorageKey) || "[]");
+          return Array.isArray(value)
+            ? value.filter((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)).slice(0, 10)
+            : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function formatRecordSummary(record) {
+        return `${record.result.completeness === "incomplete" ? "Неповні дані" : "Готово"} · ${record.record_id.slice(0, 8)}…`;
+      }
+
+      function rememberRecord(record) {
+        const recordId = typeof record === "string" ? record : record.record_id;
+        if (typeof record === "object" && record !== null && record.result) {
+          savedSummaries[recordId] = formatRecordSummary(record);
+        }
+        const ids = [recordId, ...getSavedIds().filter((id) => id !== recordId)].slice(0, 10);
+        try {
+          localStorage.setItem(historyStorageKey, JSON.stringify(ids));
+        } catch {
+          setOperation("Результат збережено на сервері; список на цьому пристрої не оновився.");
+        }
+        renderSavedRecords(ids);
+      }
+
+      function renderSavedRecords(ids, summaries = savedSummaries) {
+        savedRecordList.replaceChildren();
+        const clearBtn = document.querySelector("#clear-history-button");
+        clearBtn.hidden = !ids.length;
+        if (!ids.length) {
+          savedRecordList.append(element("li", "Збережених записів у цьому браузері ще немає.", "saved-empty"));
+          return;
+        }
+        for (const id of ids) {
+          const item = element("li");
+          const button = element("button", null, "secondary saved-item-btn");
+          button.type = "button";
+          if (currentRecord && currentRecord.record_id === id) {
+            button.dataset.active = "true";
+          }
+          const titleSpan = element("span", summaries[id] || savedSummaries[id] || `Запис ${id.slice(0, 8)}…`);
+          const arrowSpan = element("span", "→", "muted");
+          button.append(titleSpan, arrowSpan);
+          button.addEventListener("click", () => loadRecord(id));
+          item.append(button);
+          savedRecordList.append(item);
+        }
+      }
+
+      function displayProvider(provider) {
+        return {
+          main: "Основна модель",
+          fallback: "Запасна модель",
+          cache: "Кеш",
+          degraded: "Деградований резерв",
+          mock: "Підставний провайдер",
+          recorded: "Записаний провайдер",
+          gemini_compat: "Основна OpenAI-сумісна модель"
+        }[provider] || "Налаштований провайдер";
+      }
+
+      function displaySignal(signal) {
+        return {
+          schema_validated: "Схема перевірена",
+          business_rules_validated: "Правила предметної області перевірені",
+          source_evidence_validated: "Дані звірені з текстом",
+          user_changes_validated: "Правки перевірені сервером"
+        }[signal] || "Перевірку виконано";
+      }
+
+      function appendTable(container, title, rows, columns) {
+        const section = element("div", null, "result-section");
+        const header = element("div", null, "result-section-title");
+        header.append(element("h3", title), element("span", String(rows.length), "count-pill"));
+        section.append(header);
+
+        if (!rows.length) {
+          section.append(element("p", "Не знайдено.", "empty-table-note"));
+          container.append(section);
+          return;
+        }
+        const wrap = element("div", null, "table-wrap");
+        const table = element("table", null, "result-table");
+        const caption = element("caption", title);
+        const head = element("thead");
+        const headerRow = element("tr");
+        for (const column of columns) headerRow.append(element("th", column.label));
+        head.append(headerRow);
+        const body = element("tbody");
+        for (const row of rows) {
+          const tr = element("tr");
+          for (const column of columns) {
+            const value = row[column.key];
+            const td = element("td");
+            if (value === null || value === undefined || value === "") {
+              td.append(element("span", "Не вказано", "cell-muted"));
+            } else if (column.key === "due_date") {
+              td.append(element("span", value, "date-chip"));
+            } else if (column.key === "points" || column.key === "max_points") {
+              td.append(element("span", value, "score-chip"));
+            } else {
+              td.textContent = String(value);
+            }
+            tr.append(td);
+          }
+          body.append(tr);
+        }
+        table.append(caption, head, body);
+        wrap.append(table);
+        section.append(wrap);
+        container.append(section);
+      }
+
+      function renderResultContent(container, result) {
+        container.replaceChildren();
+        appendTable(container, "Дедлайни", result.deadlines || [], [
+          { key: "title", label: "Завдання" },
+          { key: "due_date", label: "Дата" },
+          { key: "description", label: "Опис" }
+        ]);
+        appendTable(container, "Теми", result.topics || [], [
+          { key: "title", label: "Тема" },
+          { key: "description", label: "Опис" }
+        ]);
+        appendTable(container, "Бали", result.scores || [], [
+          { key: "name", label: "Компонент" },
+          { key: "points", label: "Бали" },
+          { key: "max_points", label: "Максимум" }
+        ]);
+      }
+
+      function renderKpis(result) {
+        const grid = document.querySelector("#kpi-grid");
+        grid.replaceChildren();
+        const deadlines = result.deadlines || [];
+        const topics = result.topics || [];
+        const scores = result.scores || [];
+        const datedCount = deadlines.filter((d) => d.due_date).length;
+        const totalPoints = scores.reduce((sum, s) => sum + (Number(s.points) || 0), 0);
+        const totalMax = scores.reduce((sum, s) => sum + (Number(s.max_points) || 0), 0);
+
+        const cards = [
+          {
+            label: "Дедлайни",
+            value: String(deadlines.length),
+            sub: deadlines.length ? `З датою: ${datedCount}` : "Поки не виявлено"
+          },
+          {
+            label: "Теми",
+            value: String(topics.length),
+            sub: topics.length ? "Структуровано з тексту" : "Не зазначено"
+          },
+          {
+            label: "Бали",
+            value: totalMax > 0 ? `${Number(totalPoints.toFixed(2))} / ${Number(totalMax.toFixed(2))}` : "0",
+            sub: scores.length ? `Компонентів: ${scores.length}` : "Розподіл відсутній"
+          }
+        ];
+
+        for (const item of cards) {
+          const card = element("div", null, "kpi-card");
+          card.append(
+            element("div", item.label, "kpi-label"),
+            element("div", item.value, "kpi-value"),
+            element("div", item.sub, "kpi-sub")
+          );
+          grid.append(card);
+        }
+      }
+
+      function renderValidationSignals(signalsList) {
+        const signals = document.querySelector("#validation-signals");
+        signals.replaceChildren();
+        for (const signal of signalsList || []) {
+          signals.append(element("li", displaySignal(signal)));
+        }
+      }
+
+      function renderResult(record) {
+        currentRecord = record;
+        draft = null;
+        resultPanel.hidden = false;
+        const confirmBadge = document.querySelector("#confirmation-badge");
+        confirmBadge.textContent = record.confirmed ? "Підтверджено й збережено" : "Очікує підтвердження";
+        confirmBadge.className = `meta-badge ${record.confirmed ? "confirmed" : "pending"}`;
+        document.querySelector("#provider-badge").textContent = displayProvider(record.provider_kind);
+        document.querySelector("#revision-badge").textContent = `Ревізія ${record.revision}`;
+        document.querySelector("#result-meta").textContent = `ID: ${record.record_id}`;
+
+        renderKpis(record.result);
+
+        const completeness = record.result.completeness;
+        const completenessBox = document.querySelector("#completeness-box");
+        completenessBox.dataset.incomplete = completeness === "incomplete" ? "true" : "false";
+        document.querySelector("#completeness-message").textContent =
+          completeness === "incomplete"
+            ? "Даних не вистачає — перевірте перелік нижче."
+            : "Результат повний за доступними даними.";
+        const missing = document.querySelector("#missing-information");
+        missing.replaceChildren();
+        if (record.result.missing_information && record.result.missing_information.length) {
+          missing.append(element("h3", "Що потрібно уточнити"));
+          const list = element("ul");
+          for (const item of record.result.missing_information) list.append(element("li", item));
+          missing.append(list);
+        }
+        renderResultContent(document.querySelector("#result-view"), record.result);
+        renderValidationSignals(record.validation_signals || []);
+        editorForm.hidden = true;
+        document.querySelector("#edit-button").hidden = false;
+        document.querySelector("#confirm-button").hidden = record.confirmed;
+        historyPreview.hidden = true;
+        historyPreview.replaceChildren();
+        historyPanel.hidden = false;
+        renderSavedRecords(getSavedIds());
+        loadRecordHistory(record.record_id);
+      }
+
+      function addEditorField(fieldset, labelText, type, value, path, options = {}) {
+        const id = `edit-field-${editorFieldCounter++}`;
+        const label = element("label", labelText);
+        label.htmlFor = id;
+        const input = element(type === "textarea" ? "textarea" : "input");
+        input.id = id;
+        if (type !== "textarea") input.type = type;
+        input.value = value === null || value === undefined ? "" : String(value);
+        input.dataset.field = path;
+        input.setAttribute("aria-describedby", `${id}-error`);
+        if (options.step) input.step = options.step;
+        if (options.min !== undefined) input.min = String(options.min);
+        input.addEventListener("input", () => {
+          updateDraft(path, input.value, type);
+          input.removeAttribute("aria-invalid");
+          const error = document.querySelector(`#${CSS.escape(`${id}-error`)}`);
+          if (error) error.textContent = "";
+          editorError.textContent = "";
+        });
+        const error = element("span");
+        error.id = `${id}-error`;
+        error.className = "field-error";
+        error.setAttribute("aria-live", "polite");
+        fieldset.append(label, input, error);
+      }
+
+      function updateDraft(path, value, type) {
+        const cleanPath = path.replace(/^result\./, "");
+        if (cleanPath === "missing_information") {
+          draft.missing_information = value
+            .split("\n")
+            .map((item) => item.trim())
+            .filter(Boolean);
+          return;
+        }
+        const parts = cleanPath.split(".");
+        let target = draft;
+        for (const part of parts.slice(0, -1)) target = target[part];
+        let converted = value;
+        if (type === "number") converted = value === "" ? null : Number(value);
+        if (type === "date") converted = value || null;
+        if (parts[0] === "deadlines" || parts[0] === "topics") {
+          if (parts[2] === "description") converted = value || null;
+        }
+        target[parts[parts.length - 1]] = converted;
+      }
+
+      function renderEditor() {
+        if (!currentRecord) return;
+        draft = JSON.parse(JSON.stringify(currentRecord.result));
+        editorFieldCounter = 0;
+        editorFields.replaceChildren();
+        const sections = [
+          ["deadlines", "Дедлайни", "Дедлайн", [
+            ["title", "Назва", "text"],
+            ["due_date", "Дата", "date"],
+            ["description", "Опис", "text"]
+          ]],
+          ["topics", "Теми", "Тема", [
+            ["title", "Назва", "text"],
+            ["description", "Опис", "text"]
+          ]],
+          ["scores", "Бали", "Бал", [
+            ["name", "Компонент", "text"],
+            ["points", "Бали", "number"],
+            ["max_points", "Максимум", "number"]
+          ]]
+        ];
+        for (const [listName, title, itemLabel, fields] of sections) {
+          const fieldset = element("fieldset");
+          fieldset.append(element("legend", title));
+          if (!draft[listName].length) fieldset.append(element("p", "Немає записів для редагування.", "hint"));
+          draft[listName].forEach((row, index) => {
+            const group = element("div");
+            group.className = "edit-row";
+            group.append(element("h4", `${itemLabel} ${index + 1}`));
+            for (const [key, label, type] of fields) {
+              const path = `result.${listName}.${index}.${key}`;
+              addEditorField(group, label, type, row[key], path, type === "number" ? { min: 0, step: "any" } : {});
+            }
+            fieldset.append(group);
+          });
+          editorFields.append(fieldset);
+        }
+        const completeness = element("fieldset");
+        completeness.append(element("legend", "Повнота"));
+        const selectId = "edit-completeness";
+        const label = element("label", "Стан");
+        label.htmlFor = selectId;
+        const select = element("select");
+        select.id = selectId;
+        select.dataset.field = "result.completeness";
+        select.setAttribute("aria-describedby", "edit-completeness-error");
+        for (const value of ["complete", "incomplete"]) {
+          const option = element("option", value === "complete" ? "Повний" : "Даних не вистачає");
+          option.value = value;
+          option.selected = draft.completeness === value;
+          select.append(option);
+        }
+        const selectError = element("span");
+        selectError.id = "edit-completeness-error";
+        selectError.className = "field-error";
+        selectError.setAttribute("aria-live", "polite");
+        select.addEventListener("change", () => {
+          draft.completeness = select.value;
+          select.removeAttribute("aria-invalid");
+          selectError.textContent = "";
+          editorError.textContent = "";
+        });
+        completeness.append(label, select, selectError);
+        addEditorField(
+          completeness,
+          "Що потрібно уточнити (кожен пункт із нового рядка)",
+          "textarea",
+          (draft.missing_information || []).join("\n"),
+          "result.missing_information",
+          {}
+        );
+        editorFields.append(completeness);
+        editorForm.hidden = false;
+        editorError.textContent = "";
+      }
+
+      function showEditorFieldErrors(errors) {
+        let first = null;
+        for (const [path, message] of Object.entries(errors || {})) {
+          const field = [...editorForm.querySelectorAll("[data-field]")].find(
+            (node) => node.dataset.field === path
+          );
+          if (field) {
+            field.setAttribute("aria-invalid", "true");
+            const errorId = field.getAttribute("aria-describedby");
+            const error = errorId ? document.getElementById(errorId) : null;
+            if (error) error.textContent = message;
+            first = first || field;
+          } else if (path === "source_text") {
+            setSourceError(message);
+            first = first || sourceInput;
+          } else {
+            editorError.textContent = message;
+          }
+        }
+        if (first) first.focus();
+      }
+
+      async function submitParse(cacheBypass = false) {
+        if (!uiConfig || activeOperation) return;
+        setSourceError("");
+        const text = sourceInput.value;
+        if (!text.trim()) {
+          setSourceError("Введіть текст силабуса.");
+          sourceInput.focus();
+          return;
+        }
+        if (text.length > sourceInput.maxLength) {
+          setSourceError(`Перевищено межу ${sourceInput.maxLength} символів.`);
+          sourceInput.focus();
+          return;
+        }
+        idempotencyKey = idempotencyKey || crypto.randomUUID();
+        const controller = new AbortController();
+        clearError();
+        setBusy(true, "Запит надіслано. Сервер виконує розбір, перевірки та збереження…", "parse", controller);
+        try {
+          const response = await fetch("/api/v1/syllabi/parse", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Idempotency-Key": idempotencyKey,
+              "X-Cache-Bypass": cacheBypass ? "true" : "false"
+            },
+            body: JSON.stringify({ source_text: text }),
+            signal: controller.signal
+          });
+          if (!response.ok) {
+            await handleHttpError(response, () => submitParse(true));
+            return;
+          }
+          const record = await response.json();
+          clearError();
+          currentRecord = record;
+          rememberRecord(record);
+          renderResult(record);
+          idempotencyKey = null;
+          setOperation("Результат перевірено й доступний у списку збережених записів.");
+        } catch (error) {
+          if (error.name === "AbortError") {
+            showError("interrupted", null, {
+              retryable: true,
+              retryAction: () => submitParse(true)
+            });
+            document.querySelector("#error-message").textContent = "Очікування перервано у браузері.";
+            document.querySelector("#error-next-step").textContent =
+              "Сервер міг завершити й зберегти результат. Повтор із тим самим ключем не створить дублікат.";
+          } else {
+            showError("network", null, {
+              retryable: true,
+              retryAction: () => submitParse(true)
+            });
+          }
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function loadRecord(recordId) {
+        try {
+          const response = await fetch(`/api/v1/syllabi/${encodeURIComponent(recordId)}`);
+          if (!response.ok) {
+            await handleHttpError(response, () => loadRecord(recordId));
+            return;
+          }
+          const record = await response.json();
+          clearError();
+          renderResult(record);
+          setOperation("Збережений результат завантажено.");
+        } catch {
+          showError("network", null, {
+            retryable: true,
+            retryAction: () => loadRecord(recordId)
+          });
+        }
+      }
+
+      async function loadRecordHistory(recordId) {
+        try {
+          const response = await fetch(`/api/v1/syllabi/${encodeURIComponent(recordId)}/history`);
+          if (!response.ok) {
+            await handleHttpError(response, () => loadRecordHistory(recordId));
+            return;
+          }
+          const data = await response.json();
+          if (currentRecord && currentRecord.record_id === recordId) {
+            const currentRevision = data.revisions.find((rev) => rev.revision === currentRecord.revision) || data.revisions[0];
+            if (currentRevision && Array.isArray(currentRevision.validation_signals)) {
+              renderValidationSignals(currentRevision.validation_signals);
+            }
+          }
+          historyList.replaceChildren();
+          for (const revision of data.revisions) {
+            const item = element("li");
+            item.className = "history-item";
+            item.append(element(
+              "span",
+              `Версія ${revision.revision} · ${new Date(revision.saved_at).toLocaleString("uk-UA")} · ` +
+              (revision.confirmed ? "підтверджена" : "не підтверджена")
+            ));
+            const preview = element("button", "Переглянути версію", "secondary");
+            preview.type = "button";
+            preview.addEventListener("click", () => {
+              const previewBody = element("div");
+              renderResultContent(previewBody, revision.result);
+              historyPreview.hidden = false;
+              historyPreview.replaceChildren(
+                element("h4", `Попередній перегляд версії ${revision.revision}`),
+                previewBody
+              );
+            });
+            item.append(preview);
+            historyList.append(item);
+          }
+          historyPanel.hidden = data.revisions.length === 0;
+        } catch {
+          setOperation("Не вдалося завантажити історію; поточний результат залишається доступним.");
+        }
+      }
+
+      async function saveUpdate(payload) {
+        const controller = new AbortController();
+        clearError();
+        editorError.textContent = "";
+        setBusy(true, "Сервер повторно перевіряє правки та зберігає нову версію…", "update", controller);
+        try {
+          const response = await fetch(`/api/v1/syllabi/${encodeURIComponent(currentRecord.record_id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          if (!response.ok) {
+            const body = await handleHttpError(response, () => retryUpdate(payload));
+            if (body && body.error && body.error.field_errors) {
+              showEditorFieldErrors(body.error.field_errors);
+            }
+            return;
+          }
+          const record = await response.json();
+          clearError();
+          rememberRecord(record);
+          renderResult(record);
+          setOperation("Правки перевірені сервером, збережені й підтверджені.");
+        } catch (error) {
+          if (error.name === "AbortError") {
+            showError("interrupted", null, {
+              retryable: true,
+              retryAction: () => retryUpdate(payload)
+            });
+            document.querySelector("#error-message").textContent = "Очікування збереження перервано.";
+            document.querySelector("#error-next-step").textContent =
+              "Перевірте запис або повторіть дію. Ревізія захищає від подвійного збереження.";
+          } else {
+            showError("network", null, {
+              retryable: true,
+              retryAction: () => retryUpdate(payload)
+            });
+          }
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function retryUpdate(payload) {
+        try {
+          const latestResponse = await fetch(
+            `/api/v1/syllabi/${encodeURIComponent(currentRecord.record_id)}`
+          );
+          if (latestResponse.ok) {
+            const latest = await latestResponse.json();
+            if (
+              latest.revision > payload.expected_revision &&
+              JSON.stringify(latest.result) === JSON.stringify(payload.result) &&
+              latest.confirmed === payload.confirmed
+            ) {
+              clearError();
+              renderResult(latest);
+              setOperation("Збережену версію відновлено після переривання з'єднання.");
+              return;
+            }
+          }
+        } catch {
+          showError("network", null, { retryable: true, retryAction: () => retryUpdate(payload) });
+          return;
+        }
+        await saveUpdate(payload);
+      }
+
+      function beginSave(confirm) {
+        if (!currentRecord || activeOperation) return;
+        if (!sourceInput.value.trim()) {
+          setSourceError("Для повторної перевірки вставте початковий текст силабуса.");
+          sourceInput.focus();
+          return;
+        }
+        const payload = {
+          source_text: sourceInput.value,
+          result: draft || currentRecord.result,
+          expected_revision: currentRecord.revision,
+          confirmed: confirm
+        };
+        saveUpdate(payload);
+      }
+
+      async function loadUiConfig() {
+        try {
+          const response = await fetch("/api/ui-config");
+          if (!response.ok) throw new Error("config");
+          uiConfig = await response.json();
+          const maximum = uiConfig.parse_request_schema &&
+            uiConfig.parse_request_schema.properties &&
+            uiConfig.parse_request_schema.properties.source_text &&
+            uiConfig.parse_request_schema.properties.source_text.maxLength;
+          if (!Number.isInteger(maximum)) throw new Error("schema");
+          sourceInput.maxLength = maximum;
+          document.querySelector("#character-count").textContent = `0 / ${maximum} символів`;
+          submitButton.disabled = false;
+          if (serverStatus.dataset.state !== "ok") {
+            serverStatus.textContent = "Сервер доступний. Межі введення завантажені з API.";
+            serverStatus.dataset.state = "ok";
+          }
+          return true;
+        } catch {
+          serverStatus.textContent = "Не вдалося завантажити правила введення із сервера.";
+          serverStatus.dataset.state = "error";
+          showError("network", null, {
+            retryable: true,
+            retryAction: () => loadUiConfig()
+          });
+          return false;
+        }
+      }
+
+      async function loadHealth() {
+        try {
+          const response = await fetch("/api/health");
+          if (!response.ok) throw new Error("health");
+          const health = await response.json();
+          serverStatus.textContent =
+            `Сервер: ${health.status} · ${displayProvider(health.provider)} · ${health.mode}`;
+          serverStatus.dataset.state = "ok";
+        } catch {
+          serverStatus.textContent = "Стан сервера не вдалося перевірити.";
+          serverStatus.dataset.state = "error";
+        }
+      }
+
+      async function restoreSavedRecords() {
+        const ids = getSavedIds();
+        renderSavedRecords(ids);
+        await Promise.all(ids.map(async (id) => {
+          try {
+            const response = await fetch(`/api/v1/syllabi/${encodeURIComponent(id)}`);
+            if (!response.ok) return;
+            const record = await response.json();
+            savedSummaries[id] = formatRecordSummary(record);
+          } catch {
+            return;
+          }
+        }));
+        renderSavedRecords(ids, savedSummaries);
+      }
+
+      function applySampleText(sampleText) {
+        sourceInput.value = sampleText;
+        sourceInput.dispatchEvent(new Event("input", { bubbles: true }));
+        sourceInput.focus();
+      }
+
+      parseForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitParse();
+      });
+
+      sourceInput.addEventListener("input", () => {
+        const maximum = sourceInput.maxLength > 0 ? sourceInput.maxLength : 0;
+        const length = sourceInput.value.length;
+        document.querySelector("#character-count").textContent =
+          `${length} / ${maximum} символів`;
+        if (maximum > 0) {
+          const ratio = Math.min(100, (length / maximum) * 100);
+          charMeterFill.style.width = `${ratio}%`;
+          charMeterFill.dataset.nearLimit = ratio >= 85 && ratio < 100 ? "true" : "false";
+          charMeterFill.dataset.overLimit = length > maximum ? "true" : "false";
+        }
+        setSourceError("");
+        if (!activeOperation) idempotencyKey = null;
+      });
+
+      document.querySelector("#sample-button").addEventListener("click", () => {
+        applySampleText("Final essay due 2026-12-10. Weekly topics: Research methods. Essay is worth 30 of 100 points.");
+      });
+      document.querySelector("#sample-project-button").addEventListener("click", () => {
+        applySampleText("Project demonstration on 2026-11-30. Project: 50/100 points.");
+      });
+      document.querySelector("#sample-partial-button").addEventListener("click", () => {
+        applySampleText("Exam on 2026-12-01 is worth 20 of 100 points. Weekly topics are not listed.");
+      });
+      document.querySelector("#clear-input-button").addEventListener("click", () => {
+        applySampleText("");
+      });
+      document.querySelector("#clear-history-button").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(historyStorageKey);
+        } catch {
+          // ignore storage errors
+        }
+        renderSavedRecords([]);
+        setOperation("Локальний список записів очищено.");
+      });
+
+      cancelButton.addEventListener("click", () => {
+        if (activeController) activeController.abort();
+      });
+      cancelUpdateButton.addEventListener("click", () => {
+        if (activeController) activeController.abort();
+      });
+      retryButton.addEventListener("click", () => {
+        if (!retryAction || retryButton.disabled) return;
+        const action = retryAction;
+        clearError();
+        action();
+      });
+      document.querySelector("#copy-request-id").addEventListener("click", async () => {
+        const requestId = document.querySelector("#request-id").textContent;
+        try {
+          await navigator.clipboard.writeText(requestId);
+          setOperation("request_id скопійовано.");
+        } catch {
+          setOperation("Не вдалося скопіювати request_id; виділіть його вручну.");
+        }
+      });
+      document.querySelector("#edit-button").addEventListener("click", () => renderEditor());
+      document.querySelector("#discard-edits").addEventListener("click", () => {
+        draft = null;
+        editorForm.hidden = true;
+        editorError.textContent = "";
+      });
+      document.querySelector("#confirm-button").addEventListener("click", () => beginSave(true));
+      editorForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        beginSave(true);
+      });
+
+      loadHealth();
+      loadUiConfig().then((ready) => {
+        if (ready) restoreSavedRecords();
+      });
+    </script>
+  </body>
+</html>

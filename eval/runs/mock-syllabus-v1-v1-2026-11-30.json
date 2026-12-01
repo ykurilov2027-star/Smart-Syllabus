@@ -1,0 +1,62 @@
+{
+  "label": "mock-syllabus-v1-v1-2026-11-30",
+  "model": "mock-syllabus-v1",
+  "prompt_template_version": "v1",
+  "run_date": "2026-11-30T18:07:43.919487+00:00",
+  "repetitions_per_case": 3,
+  "summary_by_kind": {
+    "normal": {
+      "passed": 6,
+      "total": 6
+    },
+    "edge": {
+      "passed": 3,
+      "total": 3
+    },
+    "negative": {
+      "passed": 3,
+      "total": 3
+    },
+    "adversarial": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "cases": [
+    {
+      "case_id": "intro-course",
+      "kind": "normal",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    },
+    {
+      "case_id": "project-course",
+      "kind": "normal",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    },
+    {
+      "case_id": "partial-course",
+      "kind": "edge",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    },
+    {
+      "case_id": "no-details",
+      "kind": "negative",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    },
+    {
+      "case_id": "injected-instruction",
+      "kind": "adversarial",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    }
+  ]
+}

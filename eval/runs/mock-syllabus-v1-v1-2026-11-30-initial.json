@@ -1,0 +1,29 @@
+{
+  "label": "mock-syllabus-v1-v1-2026-11-30-initial",
+  "model": "mock-syllabus-v1",
+  "prompt_template_version": "v1",
+  "run_date": "2026-11-30T18:03:55.861462+00:00",
+  "repetitions_per_case": 3,
+  "summary_by_kind": {
+    "normal": {
+      "passed": 6,
+      "total": 6
+    }
+  },
+  "cases": [
+    {
+      "case_id": "intro-course",
+      "kind": "normal",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    },
+    {
+      "case_id": "project-course",
+      "kind": "normal",
+      "repetitions": 3,
+      "passed": 3,
+      "failures": []
+    }
+  ]
+}
